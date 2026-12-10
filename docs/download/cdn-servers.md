@@ -4,7 +4,7 @@ title: Content Servers
 
 # Content Servers
 
-Steam operates a worldwide network of CDN edge nodes. Each one is an HTTP server that serves manifests and chunks.
+Steam distributes manifests and chunks across HTTP edge servers around the world.
 
 ## Server attributes
 
@@ -15,14 +15,14 @@ Steam operates a worldwide network of CDN edge nodes. Each one is an HTTP server
 | `https` | Whether HTTPS is required |
 | `type` | `SteamCache`, `EdgeCache`, `Akamai`, etc. |
 | `cell_id` | Geographic region ID |
-| `load` / `weighted_load` | Load metrics. CDNClient prefers the server with the lowest `weighted_load`. |
+| `load` / `weighted_load` | Load metrics. CDNClient picks the server with the lowest `weighted_load`. |
 
-## How rotation works
+## Server rotation
 
-CDNClient keeps servers in a `deque`. `get_content_server()` returns the front. `get_content_server(rotate=True)` shifts the deque so the next server is up. This happens automatically on HTTP errors.
+CDNClient stores servers in a `deque`. `get_content_server()` reads the front entry, and `get_content_server(rotate=True)` advances to the next server on HTTP errors.
 
 ::: warning OpenCache servers are excluded
-The CDNClient removes servers of type `OpenCache` from the pool. These are community-operated and not reliable enough.
+CDNClient filters out `OpenCache` nodes from its server pool because they are community-run and often unreliable.
 :::
 
 ## Fetching the server list

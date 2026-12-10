@@ -2,59 +2,47 @@
 layout: home
 
 hero:
-  name: "Manifest of Liberty"
+  name: "Contract"
   text: "The complete CDN reference"
-  tagline: Everything you need to understand Steam's SteamPipe, depots, manifests, MRCs, depot keys, the full download pipeline, and Lua config output.
+  tagline: How SteamPipe splits games into depots and chunks, authorizes manifest requests, and writes Lua configs for Steam tools.
   actions:
     - theme: brand
-      text: Get Started ->
+      text: Get started
       link: /intro/overview
     - theme: alt
-      text: Full Download Flow
+      text: Full download flow
       link: /download/download-flow
-    - theme: alt
-      text: Depot Keys
-      link: /auth/depot-keys
 
 features:
-  - icon: 🗺️
-    title: Architecture
-    details: Steam's CM vs CDN split explained. What each network does, how CDNClient bridges them, and where every token comes from.
+  - title: Architecture
+    details: How Steam separates CM sessions from HTTP CDN delivery, where tokens come from, and how CDNClient bridges both.
     link: /intro/architecture
 
-  - icon: 🔑
-    title: Manifest Request Code
-    details: The mandatory gating mechanism. Why anonymous sessions cannot get MRCs for paid games, and how public mirror services provide them.
+  - title: Manifest Request Code
+    details: Why anonymous sessions fail on paid games, what an MRC authorizes on the CDN, and how public mirror APIs supply codes.
     link: /auth/mrc
 
-  - icon: 🔐
-    title: Depot Keys
-    details: 32-byte AES keys that decrypt chunks and filenames. How to load the community key database and inject keys into CDNClient.
+  - title: Depot Keys
+    details: Permanent 32-byte AES keys for chunks and filenames, loading community key dumps, and pre-registering keys on CDNClient.
     link: /auth/depot-keys
 
-  - icon: ⬇️
-    title: Full Download Pipeline
-    details: Step-by-step from AppID to saved .manifest file with a complete, annotated working code example.
+  - title: Full Download Pipeline
+    details: End-to-end steps from an AppID to serialized .manifest files with a working Python walkthrough.
     link: /download/download-flow
 
-  - icon: 🔓
-    title: Decryption
-    details: How depot keys decrypt manifest filenames and file chunks. AES-CBC and VZ-LZMA format, with fallback handling.
+  - title: Decryption
+    details: Decrypting manifest filenames and file chunks across AES-CBC, VZ-LZMA, and ZIP payloads.
     link: /download/decrypt
 
-  - icon: 📝
-    title: Lua Config Output
-    details: How addappid() and setManifestid() work and what Steam injectors read from the generated .lua file.
+  - title: Lua Config Output
+    details: How addappid() and setManifestid() work and what Steam injectors expect from the generated .lua file.
     link: /output/lua-config
 
-  - icon: ⚠️
-    title: Gotchas
-    details: Type confusion, caching, gevent issues, VZ edge cases, and DLC app_id pitfalls documented.
+  - title: Gotchas
+    details: Common failure modes with string vs int GIDs, gevent blocking, VZ bounds, and DLC app IDs.
     link: /reference/gotchas
 
-  - icon: 🛠️
-    title: Workshop & UGC Depots
-    details: How PublishedFileIDs map to hcontent_file manifest GIDs, downloading unencrypted Workshop manifests, and binding them in .lua configs.
+  - title: Workshop & UGC Depots
+    details: Mapping PublishedFileIDs to hcontent_file manifest GIDs, fetching Workshop manifests, and binding keys in Lua.
     link: /core/workshop
 ---
-

@@ -4,16 +4,16 @@ title: Gotchas & Edge Cases
 
 # Gotchas & Edge Cases
 
-Things that will bite you if you are not expecting them.
+Common failure modes when calling `steam` and SteamPipe endpoints directly.
 
 ## manifest_gid type confusion
 
-It comes back as a **string** in product info. `cdn.get_manifest()` wants an **int**. The CDN URL uses it as a string path segment again.
+Product info returns `gid` as a **string**, whereas `cdn.get_manifest()` requires an **int** (and the raw CDN URL formats it back into a string segment).
 
 ```python
-# Wrong — string where int is required
+# Wrong: string passed where int is required
 manifest_gid = depot_info["manifests"]["public"]["gid"]   # "6397590570861788404"
-cdn.get_manifest(app_id, depot_id, manifest_gid, ...)      # will error
+cdn.get_manifest(app_id, depot_id, manifest_gid, ...)      # fails at runtime
 
 # Correct
 manifest_gid = int(depot_info["manifests"]["public"]["gid"])
@@ -21,36 +21,36 @@ manifest_gid = int(depot_info["manifests"]["public"]["gid"])
 
 ## DLC app_id vs parent app_id
 
-Always pass the DLC's own `app_id` to `cdn.get_manifest()` and the auth token methods. Using the parent game's ID causes auth failures.
+Pass the DLC's own `app_id` to `cdn.get_manifest()` and `cdn.get_cdn_auth_token()`. Passing the parent game AppID causes license verification failures.
 
 ## CDNClient infinite server rotation
 
-If every CDN server returns a non-2xx and non-4xx response, `cdn_cmd()` retries forever. Wrap manifest downloads in a `try/except` with a timeout or kill the greenlet if it hangs.
+When every CDN node returns an unexpected non-2xx / non-4xx status code, `cdn_cmd()` rotates indefinitely. Wrap manifest fetches in a timeout or greenlet guard so hung hosts cannot stall the process.
 
 ## Manifest in-memory cache
 
-`cdn.manifests` caches results by `(app_id, depot_id, manifest_gid)`. Calling `get_manifest()` twice hands you the cached copy. Call `cdn.clear_cache()` if you need a fresh download.
+`cdn.manifests` caches downloads keyed by `(app_id, depot_id, manifest_gid)`. Repeated `get_manifest()` calls return the cached instance until you call `cdn.clear_cache()`.
 
 ## depotkeys.json memory usage
 
-At around 17 MB, loading the full file into a Python dict takes noticeable memory. For production use, consider SQLite with an index on depot_id instead.
+Because `depotkeys.json` is ~17 MB of JSON, loading it into a Python dict uses noticeable RAM per process. Long-running services are better off indexing it in SQLite by `depot_id`.
 
 ## Gevent vs requests
 
-ValvePython runs on `gevent`. The `requests` library is not gevent-cooperative by default. Call `steam.monkey.patch_minimal()` at the very top of your script (before any other imports) to avoid blocking the event loop.
+ValvePython runs on `gevent`, while `requests` uses blocking sockets by default. Call `steam.monkey.patch_minimal()` at the top of your entrypoint before other imports so HTTP requests yield properly.
 
 ## VZ decompression edge case
 
-LZMA output can be slightly longer or shorter than the declared size. The code uses `data[12:-9]` as input and trims to `[:decompressed_size]` to handle both cases.
+Decoded LZMA output can differ slightly from header bounds. Passing `data[12:-9]` into `LZMADecompressor` and slicing `[:decompressed_size]` keeps trailing bytes from breaking decompression.
 
 ## Wrong depot key
 
-AES decryption does not fail when you use the wrong key. It produces garbage bytes that fail to parse downstream. You get an exception but the message may not make it obvious what happened. Key length must be 32 bytes (64 hex characters). Check this first.
+AES decryption accepts an incorrect key without raising and emits corrupted bytes that fail later during protobuf parsing. Confirm the depot ID matches its 32-byte (64-hex-character) key before debugging parser errors.
 
 ## Empty oslist means include the depot
 
-If `config.oslist` is empty, do not skip the depot. An empty list means no platform restriction. Only skip when `oslist` is non-empty and your OS is missing from it.
+An absent or empty `config.oslist` means the depot targets all platforms (common for shared content depots). Skip a depot only when `oslist` is non-empty and omits your OS.
 
 ## OpenCache servers
 
-The Steam web API sometimes returns servers with `type='OpenCache'`. CDNClient filters these out automatically. If you are building your own server picker without CDNClient, make sure to exclude them.
+Steam's web API occasionally lists community-hosted `OpenCache` nodes. `CDNClient` strips them automatically, and any custom server selector should ignore `type='OpenCache'` too.

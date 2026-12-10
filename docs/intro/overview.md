@@ -5,28 +5,28 @@ description: What SteamPipe is and how all the pieces connect.
 
 # Overview
 
-Steam delivers every game through its own content system called **SteamPipe**. Each game is split into **depots**, which are just named groups of files. Every depot has a **manifest** that describes exactly what files are in it and how they are split up. The actual file data lives in encrypted **chunks** on HTTP servers worldwide.
+Steam distributes games through SteamPipe. Each game is split into named groups of files called **depots**, every depot has a **manifest** mapping its files, and file contents live on HTTP edge servers as encrypted **chunks**.
 
 ::: info The full chain
 AppID -> Depot IDs -> Manifest GID -> Manifest Request Code -> Download manifest -> Depot key to decrypt -> Iterate chunks -> Reconstruct files
 :::
 
-## What this covers
+## Topics covered
 
-- The difference between Steam's CM network and its CDN
-- How to pull app and depot metadata
-- Getting Manifest Request Codes from public mirror services
+- How Steam splits its CM session layer from its HTTP CDN
+- Pulling app and depot metadata through `get_product_info()`
+- Fetching Manifest Request Codes from mirror services
 - Downloading and decrypting manifest files
-- Where depot keys come from and how to use them
-- Generating a Lua config for Steam injectors
+- Loading depot keys and registering them on `CDNClient`
+- Writing `.lua` configs for Steam injectors
 
-## The pipeline
+## Pipeline order
 
 | Step | What happens |
-|------|-------------|
+|------|--------------|
 | 1 | Connect to Steam CM anonymously |
 | 2 | Fetch app and depot metadata |
-| 3 | Parse the depot list, grab manifest GIDs |
+| 3 | Parse the depot list and grab manifest GIDs |
 | 4 | Fetch the Manifest Request Code from a mirror service |
 | 5 | Download the manifest via CDNClient |
 | 6 | Decrypt manifest filenames using the depot key (if available) |

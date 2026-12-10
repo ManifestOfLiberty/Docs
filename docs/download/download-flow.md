@@ -1,17 +1,17 @@
 ---
 title: Full Download Flow
-description: Step-by-step walkthrough of the entire pipeline from AppID to a saved .manifest file.
+description: End-to-end steps from AppID to a saved .manifest file.
 ---
 
 # Full Download Flow
 
-This is the complete pipeline from start to finish. Read this before diving into any individual page.
+End-to-end pipeline from an AppID to saved `.manifest` files and Lua config lines.
 
 ## Steps
 
 | Step | What happens | API call |
-|------|-------------|----------|
-| 1 | Load depotkeys.json into memory | `json.load()` |
+|------|--------------|----------|
+| 1 | Load `depotkeys.json` into memory | `json.load()` |
 | 2 | Connect to Steam CM anonymously | `client.anonymous_login()` |
 | 3 | Fetch app and depot metadata | `client.get_product_info(apps=[app_id])` |
 | 4 | Parse depots, filter by OS, grab manifest GIDs | `app_data['depots']` |
@@ -20,7 +20,7 @@ This is the complete pipeline from start to finish. Read this before diving into
 | 7 | Inject depot key for each depot | `cdn.depot_keys[id] = bytes.fromhex(...)` |
 | 8 | Fetch MRC from a public mirror | `fetch_mrc(manifest_gid)` |
 | 9 | Download the manifest | `cdn.get_manifest(...)` |
-| 10 | Try `decrypt=True` first, fall back to `decrypt=False` if it fails | |
+| 10 | Try `decrypt=True` first, fall back to `decrypt=False` if needed | |
 | 11 | Save the manifest to disk | `manifest.serialize()` |
 | 12 | Write the `.lua` config | `addappid` and `setManifestid` lines |
 | 13 | Disconnect | `client.disconnect()` |

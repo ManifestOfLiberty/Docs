@@ -28,16 +28,16 @@ export default {
       },
       colors: {
         primary: {
-          50: '#faf5ff',
-          100: '#f3e8ff',
-          500: '#a855f7',
-          600: '#9333ea',
-          700: '#7e22ce',
-          900: '#581c87',
+          50: '#fafafa',
+          100: '#f4f4f5',
+          500: '#a1a1aa',
+          600: '#71717a',
+          700: '#52525b',
+          900: '#18181b',
         },
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['Onest', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
         mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
       },
     },

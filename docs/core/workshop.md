@@ -1,11 +1,11 @@
 ---
 title: Workshop & UGC Depots
-description: How Steam Workshop items use PublishedFileIDs, hcontent_file manifest GIDs, and how to configure them in .lua files.
+description: How Steam Workshop items map PublishedFileIDs to hcontent_file manifest GIDs and configure them in Lua.
 ---
 
 # Workshop & UGC Depots
 
-Steam Workshop items (User Generated Content) use two storage formats depending on size and file structure: single-file UGC and SteamPipe workshop depots. Single files are served directly over HTTP, while multi-file items (mods, maps, soundpacks) are stored as standard SteamPipe manifests on Steam's CDN.
+Steam Workshop (UGC) stores smaller single items directly over HTTP and multi-file items (mods, maps, soundpacks) as standard SteamPipe manifests on the CDN.
 
 ## Storage types
 
@@ -16,9 +16,7 @@ Steam Workshop items (User Generated Content) use two storage formats depending 
 
 ## Resolving PublishedFileIDs
 
-To download a SteamPipe workshop item, resolve its `PublishedFileId` (the ID from the Workshop page URL) to get its `hcontent_file` manifest GID and parent `consumer_app_id`.
-
-Query `ISteamRemoteStorage/GetPublishedFileDetails/v1/`:
+Resolve the `PublishedFileId` from the Workshop URL to get its `hcontent_file` manifest GID and parent `consumer_app_id`:
 
 ```http
 POST https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/
@@ -48,46 +46,44 @@ Example response:
 }
 ```
 
-- `consumer_app_id` is the base game AppID (for example `4000` for Garry's Mod).
+- `consumer_app_id` is the base game AppID (`4000` for Garry's Mod).
 - `hcontent_file` is the 64-bit manifest GID.
 
 ## Downloading the manifest
 
-Workshop manifests live on the standard SteamPipe CDN:
+Workshop manifests sit on the regular SteamPipe CDN:
 
 ```http
 GET https://<cdn_server>/depot/<workshop_depot_id>/manifest/<hcontent_file>/5
 ```
 
-While workshop manifest metadata is often public, downloaded file chunks for SteamPipe workshop depots are encrypted using the 32-byte AES depot key of the `workshopdepot`. Without this key registered in the `.lua` file, the Steam client or injector will fail with **`CONTENT ENCRYPTED`** when downloading or updating mods.
+Even when workshop manifest metadata is readable publicly, the chunks for SteamPipe workshop depots are encrypted with the `workshopdepot` 32-byte AES key. Missing that key in the `.lua` config makes Steam fail with `CONTENT ENCRYPTED`.
 
-In most cases `workshop_depot_id` is identical to the parent AppID (e.g. `4000` for Garry's Mod, `3167020` for Escape From Duckov). For games with explicit workshop depots, check the `workshopdepot` field under `depots` in AppInfo.
+Most games reuse the parent AppID as `workshop_depot_id` (such as `4000` for Garry's Mod or `3167020` for Escape From Duckov). Games with a dedicated workshop depot list it under `depots.workshopdepot` in AppInfo.
 
 ## Adding to .lua configs
 
-Steam injectors (OpenSteamTool, SteamTools, SmokeAPI) read local `.lua` files to authenticate downloads and decrypt Workshop content.
+Steam injectors (OpenSteamTool, SteamTools, SmokeAPI) read `.lua` files to fake ownership and register depot keys:
 
-1. **Grant Base Game Ownership**: `addappid(AppID)` allows Steam to accept workshop subscriptions.
-2. **Register Workshop Depot Key**: `addappid(workshop_depot_id, 0, "32_byte_aes_key")` provides the decryption key for Steam to unpack downloaded mod chunks without throwing `CONTENT ENCRYPTED`.
-3. **Optional Offline Manifest Binding**: `setManifestid(workshop_depot_id, "hcontent_file_gid")` is only required if you are pre-caching a specific mod's `.manifest` file offline into `steamapps/depotcache/`. For normal dynamic in-game downloading, only the `addappid` key line is needed.
+1. Call `addappid(AppID)` to register base game ownership so Steam accepts workshop subscriptions.
+2. Call `addappid(workshop_depot_id, 0, "32_byte_aes_key")` so Steam can decrypt mod chunks without hitting `CONTENT ENCRYPTED`.
+3. Optionally call `setManifestid(workshop_depot_id, "hcontent_file_gid")` if you want to pin a pre-cached `.manifest` file from `steamapps/depotcache/`. Live dynamic mod downloads only need the `addappid` key line.
 
 ### Example .lua file for Escape From Duckov (3167020)
 
 ```lua
--- Grant base game ownership
+-- Base game ownership
 addappid(3167020)
 
--- Register Workshop Depot AES key
+-- Workshop depot AES key
 addappid(3167020, 0, "868bad77591803956d03d9863f4775a7d402330362cbd41c1c764c994dfae9fa")
 
--- Game Content Depots
+-- Game content depots
 addappid(3167021, 0, "6a1377569bff7441f985074b6ed8692c0c8f6681b80a75e020dd1a10419b5dea")
 setManifestid(3167021, "942677920170955747")
 ```
 
 ## Python helper
-
-Script to look up a `PublishedFileID`, print the `setManifestid` line, and fetch its manifest info:
 
 ```python
 import urllib.request
@@ -100,11 +96,11 @@ def get_workshop_info(file_id: int):
         "itemcount": 1,
         "publishedfileids[0]": file_id
     }).encode("utf-8")
-    
+
     req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/x-www-form-urlencoded"})
     with urllib.request.urlopen(req) as resp:
         res = json.loads(resp.read().decode("utf-8"))
-        
+
     item = res["response"]["publishedfiledetails"][0]
     return item["consumer_app_id"], item["hcontent_file"], item.get("title", "")
 

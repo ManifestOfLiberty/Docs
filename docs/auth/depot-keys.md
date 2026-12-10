@@ -5,28 +5,25 @@ description: AES-256 keys that decrypt chunks and manifest filenames, where they
 
 # Depot Keys
 
-Every depot has a unique **32-byte AES key**. Unlike manifest GIDs and MRCs, depot keys never change. Once you have one for a depot, it works forever.
+Every depot uses a permanent **32-byte AES key**. Unlike manifest GIDs and MRCs, a depot key does not rotate between updates.
 
 ## What the key decrypts
 
-- **File chunks** - every chunk is AES-encrypted before being stored on the CDN
-- **Manifest filenames** - when `filenames_encrypted` is true in the manifest
-- Both use the same 32-byte key but different AES modes. CBC for chunks, ECB for filenames.
+- **File chunks**: AES-CBC before storage on the CDN
+- **Manifest filenames**: AES-ECB when `filenames_encrypted` is true
 
-## Getting a key if you own the game
+## Reading keys with an owned account
 
-The CM hands it over directly:
+On a full authenticated session, request the key directly from the CM:
 
 ```python
 msg = client.get_depot_key(app_id, depot_id)
 raw_key = msg.depot_encryption_key   # bytes, 32 bytes long
 ```
 
-This requires a full authenticated session, not anonymous.
-
 ## depotkeys.json
 
-The project ships a `depotkeys.json` file containing community-collected depot keys for thousands of games. Keys are stored as 64-character hex strings (32 bytes). The file is around 17 MB.
+The project includes `depotkeys.json`, an ~17 MB community map of `{depot_id: 64_char_hex_key}` entries:
 
 ```python
 import json
@@ -42,7 +39,7 @@ keys = load_depot_keys("depotkeys.json")
 depot_id = 373301
 if depot_id in keys:
     hex_key = keys[depot_id]          # 64 hex chars = 32 bytes
-    raw_key = bytes.fromhex(hex_key)  # convert for crypto operations
+    raw_key = bytes.fromhex(hex_key)
     print(f"Key for depot {depot_id}: {hex_key[:8]}...")
 ```
 
@@ -59,17 +56,16 @@ def register_keys(cdn, depot_keys: dict) -> None:
 
 register_keys(cdn, keys)
 
-# Or just register one manually:
+# Single manual key:
 cdn.depot_keys[373301] = bytes.fromhex("a1b2c3d4e5f6...")
 ```
 
-## What happens if you have no key
+## Downloading without a key
 
-- You can still download the manifest. Filenames stay encrypted but the protobuf structure is fine.
-- You can still download chunks. They are encrypted blobs you cannot decompress, but you can save them.
-- The `.manifest` file writes to disk normally. Steam's injector will decrypt at runtime using the key in your Lua config.
-- Pass `decrypt=False` to `cdn.get_manifest()` to skip decryption and avoid an error.
+- Manifests still download and write to disk normally; only the filename strings stay encrypted.
+- Chunks stay encrypted as raw ciphertext and cannot be decompressed.
+- Pass `decrypt=False` to `cdn.get_manifest()` so `steam` skips filename decryption; the Steam injector can still decrypt at runtime from your Lua key.
 
-::: warning Wrong key causes a confusing error
-AES decryption with the wrong key succeeds cryptographically but produces garbage, which then fails to parse. You will get an exception but the message may not be obvious. Always double-check that the depot ID matches the key. Key length must be 32 bytes (64 hex characters).
+::: warning Wrong key errors
+AES decryption with a mismatched key succeeds silently at the cipher layer and emits garbage bytes, which fails protobuf/filename decoding later with an unrelated parse error. Confirm that the key belongs to that exact depot ID and is 32 bytes (64 hex characters).
 :::

@@ -4,7 +4,7 @@ title: Lua Config File
 
 # Lua Config File
 
-The pipeline generates a `{app_id}.lua` file that third-party Steam injectors (Goldberg, CreamAPI, SmokeAPI) read to spoof ownership and override which manifests Steam serves locally.
+Third-party Steam injectors (Goldberg, CreamAPI, SmokeAPI) read `{app_id}.lua` to grant ownership entries, register depot decryption keys, and override which manifest versions Steam reads from disk.
 
 ## Example output
 
@@ -31,13 +31,13 @@ setManifestid(373305, "4435851250675935801")
 
 | Function | Signature | What it does |
 |----------|-----------|--------------|
-| `addappid` | `addappid(app_id)` | Tells the injector to treat this AppID as owned |
-| `addappid` | `addappid(depot_id, 0, "hex_key")` | Same, but also registers the 32-byte AES depot key |
-| `setManifestid` | `setManifestid(depot_id, "gid")` | Override: serve the manifest with this GID from the local cache |
+| `addappid` | `addappid(app_id)` | Treats the AppID as owned |
+| `addappid` | `addappid(depot_id, 0, "hex_key")` | Same as above and registers the 32-byte AES depot key |
+| `setManifestid` | `setManifestid(depot_id, "gid")` | Pins the depot to the manifest with that GID from the local cache |
 
 ## Workshop Items (UGC)
 
-For in-game Steam Workshop downloading, the injector requires the 32-byte AES decryption key of the Workshop depot to decrypt downloaded chunks. Without it, Steam halts with `CONTENT ENCRYPTED`.
+For in-game Steam Workshop downloads, the injector needs the 32-byte AES key of the Workshop depot to unpack chunks. Without it, Steam fails with `CONTENT ENCRYPTED`.
 
 ```lua
 -- Grant parent AppID ownership
@@ -46,13 +46,12 @@ addappid(3167020)
 -- Register Workshop Depot AES key (prevents "CONTENT ENCRYPTED")
 addappid(3167020, 0, "868bad77591803956d03d9863f4775a7d402330362cbd41c1c764c994dfae9fa")
 
--- (Optional) Bind a specific pre-cached Workshop item manifest GID (hcontent_file)
+-- Optional: bind a pre-cached Workshop item manifest GID (hcontent_file)
 -- setManifestid(3167020, "918994036723335461")
 ```
 
-For a comprehensive technical breakdown of resolving PublishedFileIDs and downloading Workshop manifests, see [Workshop & UGC Depots](/core/workshop).
+See [Workshop & UGC Depots](/core/workshop) for resolving PublishedFileIDs and downloading Workshop manifests.
 
-::: info Only successful downloads get Lua entries
-The script checks whether the `.manifest` file exists on disk before writing a `setManifestid` line. Depots that failed to download are left out silently.
+::: info Missing manifests are skipped
+The generator checks whether the `.manifest` file exists on disk before writing a `setManifestid` line, omitting depots that failed to download.
 :::
-

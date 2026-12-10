@@ -1,25 +1,25 @@
 ---
 title: App Access Tokens
-description: PICS App Access Tokens, what they are, why anonymous sessions need them to read protected app metadata, and how the community token database works.
+description: PICS App Access Tokens, what they unlock on anonymous sessions, and how the token database works.
 ---
 
 # App Access Tokens
 
-::: info Quick summary
-An **App Access Token** is a 64-bit integer tied to a specific AppID. You pass it alongside the AppID in a PICS product info request so Steam's CM will hand back the full depot metadata for that app. Without one, paid apps come back empty.
+::: info Summary
+An App Access Token is a 64-bit integer tied to a single AppID. Passing it in a PICS product info request lets Steam's CM return full depot metadata for paid or restricted apps instead of returning an empty dict.
 :::
 
-## What is PICS?
+## What PICS does
 
-PICS (Product Info Cache Service) is the part of Steam's CM network responsible for serving app and package metadata. Every call to `client.get_product_info(apps=[app_id])` goes through PICS. Free-to-play games need no token at all. For paid or restricted apps, the CM checks for a valid access token before returning anything useful. Skip it and the response has `_missing_token: True` with an empty depot list.
+Every `client.get_product_info(apps=[app_id])` call queries PICS (Product Info Cache Service) on the CM. Free-to-play apps need no token. For paid or protected apps, the CM checks for a valid token first; without it, the response has `_missing_token: True` and no depot list.
 
-## Why anonymous sessions hit a wall
+## Why anonymous sessions lack tokens
 
-Anonymous logins ship with only **package 17906**, which is the free-to-play bundle. Valve never issues access tokens to anonymous sessions for paid content. The token itself is proof that someone with a legitimate relationship to the app (owner, developer, or authorized party) retrieved it at some point. Once it exists, it works from any session.
+Anonymous sessions only carry **package 17906**, the free-to-play bundle, so Valve never issues access tokens to them for paid apps. Once someone with access retrieves a token for an app, that token is valid across any session.
 
 ## The token database
 
-`appaccesstokens.json` is a community-maintained dump of known PICS tokens. The format is straightforward:
+`appaccesstokens.json` stores community-collected PICS tokens keyed by string AppID:
 
 ```json
 {
@@ -33,11 +33,9 @@ Anonymous logins ship with only **package 17906**, which is the free-to-play bun
 |-----|-------|
 | App ID (as string) | PICS access token (uint64, stored as string) |
 
-These tokens are global per app, not per account. Whoever collected them can share them freely and they will work from any session, including anonymous ones.
-
 ## Using a token
 
-### Method 1 - Pass it inline
+### Pass it inline
 
 ```python
 import json
@@ -68,44 +66,37 @@ else:
     print(f"Got {len(depots)} depots")
 ```
 
-### Method 2 - Pre-register on the client
+### Pre-register on the client
 
 ```python
-# Write the token directly into the client's internal lookup
 client._app_access_tokens[app_id] = token
-
-# After this a plain call works, the client attaches the token automatically
 product_info = client.get_product_info(apps=[app_id])
 ```
 
-::: warning Method 2 touches internal state
-`client._app_access_tokens` is a private attribute. It works fine in practice but nothing stops it from changing in a future version of the steam library. Method 1 is safer.
+::: warning Private attribute
+`client._app_access_tokens` is internal to the `steam` library and could change across releases. Passing the token inline is safer.
 :::
 
-## What a token actually gives you
+## Metadata vs downloads
 
-::: info Worth clarifying
-Passing an access token to `get_product_info()` only unlocks the metadata layer. It makes `_missing_token` go away and fills in the depot list, including manifest GIDs. It has no effect on `get_manifest_request_code()`. That call still requires a license or a mirror service regardless of whether a token was used.
+::: info Tokens unlock metadata only
+Passing an access token clears `_missing_token` and reveals the depot list and manifest GIDs. It has no effect on `get_manifest_request_code()`, which still needs an owned license or a mirror service.
 :::
 
 | With a valid token | Without effect |
-|-------------------|----------------|
+|--------------------|----------------|
 | `_missing_token` flips to `False` | MRC from CM still returns `EResult 15` |
-| Depot list becomes visible | Mirrors are still the only way to get an MRC |
-| Manifest GID readable from depot info | Depot key requirement is unchanged |
+| Depot list becomes readable | Mirrors are still required for MRCs |
+| Manifest GID readable from depot info | Depot key requirement stays the same |
 
-In short, the token's job is to unlock reading. It does not unlock downloading.
+## Reading the manifest GID with a token
 
-## Practical use
-
-The main reason to use a token is reading the manifest GID for a paid app when you have no license and the app is too obscure to appear in public SteamDB dumps.
+Use an access token when fetching the manifest GID for a paid app that is absent from public SteamDB dumps:
 
 ```python
-# After a successful product info call with a valid token:
 depot_info   = app_data['depots'][str(depot_id)]
-manifest_gid = int(depot_info['manifests']['public']['gid'])  # now readable
+manifest_gid = int(depot_info['manifests']['public']['gid'])
 
-# Getting the MRC still requires a mirror regardless:
 import requests
 r   = requests.get(f"http://gmrc.wudrm.com/manifest/{manifest_gid}")
 mrc = int(r.text.strip())
@@ -149,10 +140,8 @@ def get_product_info_with_token(client, app_id: int, tokens: dict) -> dict:
 
 ## Token vs Depot Key
 
-People mix these up constantly. They are completely different things.
-
 | | App Access Token | Depot Key |
-|-|-----------------|-----------|
+|-|------------------|-----------|
 | **Purpose** | Unlocks reading app and depot metadata from CM | Decrypts file content (chunks and filenames) |
 | **Type** | uint64 integer | 32-byte AES key |
 | **Scope** | Per AppID | Per DepotID |

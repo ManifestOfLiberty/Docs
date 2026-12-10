@@ -5,15 +5,15 @@ description: Using depot keys to read encrypted filenames in a manifest.
 
 # Decrypting Manifests
 
-Manifests from paid games have their filenames AES-encrypted. You need the depot key to make them readable. There are two ways to handle this.
+Manifests for paid games have their filenames encrypted with AES. Without the depot key, file paths remain unreadable ciphertext.
 
-## Option 1 - Decrypt at download time
+## Decrypting at download time
 
-Pass `decrypt=True` to `cdn.get_manifest()`. The library calls `manifest.decrypt_filenames(depot_key_bytes)` internally and the returned manifest object has readable `filename` strings.
+Pass `decrypt=True` to `cdn.get_manifest()`. `steam` runs `manifest.decrypt_filenames(depot_key_bytes)` before returning the manifest object so `filename` strings are readable immediately.
 
-## Option 2 - Save encrypted, decrypt later
+## Saving encrypted and decrypting later
 
-Pass `decrypt=False`. The manifest saves with `filenames_encrypted=True`. When Steam's injector loads the `.manifest` file alongside the Lua config (which has the depot key in `addappid(depot_id, 0, "hex_key")`), it decrypts the filenames at runtime.
+Pass `decrypt=False` to store the `.manifest` with `filenames_encrypted=True`. A Steam injector can still decrypt paths at runtime as long as the Lua config contains the matching `addappid(depot_id, 0, "hex_key")`.
 
 ## Download with fallback
 
@@ -53,16 +53,16 @@ manifest, decrypted = download_manifest(cdn, app_id, depot_id, manifest_gid, mrc
 
 if decrypted:
     for f in manifest.payload.mappings:
-        print(f.filename)   # real path, e.g.  game\dota\gameinfo.gi
+        print(f.filename)   # e.g. game\dota\gameinfo.gi
 else:
     print("Filenames are encrypted. Add the depot key to decrypt them.")
 ```
 
-::: warning Wrong key gives a confusing error
-AES decryption with the wrong key produces garbage bytes that fail to parse. You get an exception but the message may not be obvious. Make sure the depot ID matches its correct key.
+::: warning Wrong key errors
+AES decryption with a mismatched key produces garbage bytes that later fail protobuf or UTF-8 decoding. Double-check that the depot ID matches the 32-byte key.
 :::
 
-## How chunk decryption works internally
+## How chunk decryption works
 
 ```python
 import struct, lzma

@@ -16,14 +16,14 @@ https://cache1-ams1.steamcontent.com:443/depot/373301/manifest/63975905708617884
 |---------|---------|
 | `https://cache1-ams1.steamcontent.com:443` | CDN content server (host and port) |
 | `/depot/373301` | The depot ID |
-| `/manifest/6397590570861788404` | The manifest GID (which version you want) |
-| `/5` | Manifest format version, always 5 for modern Steam |
-| `/7382910483726418273` | The Manifest Request Code, the auth token |
-| `?__token__=...` | CDN auth token, appended as a query string when needed |
+| `/manifest/6397590570861788404` | The manifest GID |
+| `/5` | Manifest format version (5 for current Steam) |
+| `/7382910483726418273` | Manifest Request Code authorization token |
+| `?__token__=...` | CDN auth token query string when required |
 
 ## Chunk URL format
 
-Chunks use a simpler pattern, no MRC needed:
+Chunk downloads do not need an MRC:
 
 ```
 https://cache1-ams1.steamcontent.com:443/depot/373301/chunk/{chunk_sha_hex}

@@ -1,28 +1,28 @@
 ---
 title: MRC Mirror Services
-description: All known public Manifest Request Code mirror services and a multi-mirror fetcher.
+description: Known public Manifest Request Code mirror services and a multi-mirror fetcher.
 ---
 
 # MRC Mirror Services
 
-These are community-run databases of donated Manifest Request Codes. The fetcher tries them in order until one responds.
+Community databases cache donated Manifest Request Codes by `manifest_gid`. Trying mirrors in sequence lets you pick the first one that responds.
 
 ## Known mirrors
 
 | Service | URL pattern |
-|---------|------------|
+|---------|-------------|
 | opensteamtool.com | `https://manifest.opensteamtool.com/{manifest_gid}` |
 | gmrc.wudrm.com | `http://gmrc.wudrm.com/manifest/{manifest_gid}` |
 | steamapi.993499094.xyz | `https://steamapi.993499094.xyz/manifest/{manifest_gid}` |
 | steam.run | `https://manifest.steam.run/api/manifest/{manifest_gid}` |
 
 ::: warning Note on steam.run
-`steam.run` is currently down, but it is kept in the fallback list in case it comes back online.
+`steam.run` is currently down and stays in the fallback list in case it comes back online.
 :::
 
 ## Response format
 
-All active mirrors return the Manifest Request Code directly as a plain uint64 integer string in the HTTP response body:
+Active mirrors return the Manifest Request Code directly as a plain uint64 integer string in the HTTP body:
 
 ```
 16706270354871428084
