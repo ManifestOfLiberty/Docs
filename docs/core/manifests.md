@@ -4,7 +4,7 @@ title: Manifests
 
 # Manifests
 
-A **manifest** is a binary protobuf file that works like a table of contents for one specific version of a depot. It does not contain any actual file data, just the map of files to chunks.
+A **manifest** is a binary protobuf file listing every file in one depot version and its chunk map. It contains no file data itself.
 
 ## What a manifest contains
 

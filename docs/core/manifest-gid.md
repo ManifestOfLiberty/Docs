@@ -13,7 +13,7 @@ The **Manifest GID** is a 64-bit number that uniquely identifies one specific ve
 - The `/5` at the end is the manifest version number, always 5 for modern Steam
 
 ::: info Pinning older GIDs
-Older GIDs point to older versions of the game. If you have the manifest for a specific GID, you can use `setManifestid()` in the Lua config to lock Steam to that version, which is basically how version pinning and downgrading works.
+Older GIDs point to older versions of the game. If you have the manifest for a specific GID, `setManifestid()` in the Lua config locks Steam to that version for pinning and downgrading.
 :::
 
 ::: warning String vs int

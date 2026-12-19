@@ -14,7 +14,7 @@ When calling `cdn.get_manifest()` and `cdn.get_cdn_auth_token()` for a DLC depot
 
 ## Shared Depots (depotfromapp)
 
-Some depots have a `depotfromapp` key pointing at a different app. This means the actual files live under that other app's CDN space, not the current one.
+Some depots set `depotfromapp` to another AppID. Their files live under that app's CDN space rather than the current one.
 
 ```python
 for key, val in depots_data.items():

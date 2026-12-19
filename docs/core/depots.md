@@ -4,7 +4,7 @@ title: Depots
 
 # Depots
 
-A **depot** is just a named group of files. Games split their content into multiple depots for a bunch of reasons:
+A **depot** is a named group of files. Games split content across multiple depots:
 
 - Main content depot (assets, data files)
 - Platform depots (Windows binaries, Linux binaries)

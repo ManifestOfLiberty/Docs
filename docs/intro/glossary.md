@@ -12,7 +12,7 @@ title: Glossary
 | **Manifest GID** | 64-bit number identifying one specific version of a manifest. Changes on every update. |
 | **MRC** | Manifest Request Code. A short-lived uint64 token that goes in the CDN URL to authorize a manifest download. |
 | **Depot Key** | 32-byte AES key used to decrypt file chunks and manifest filenames. Never changes once issued. |
-| **CDN** | Content Delivery Network. The HTTP edge servers that actually send you manifest and chunk data. |
+| **CDN** | Content Delivery Network. The HTTP edge servers that serve manifest and chunk data. |
 | **CM** | Connection Manager. Steam's backend servers where you authenticate and request tokens. |
 | **SteamClient** | The ValvePython class that manages your CM connection. |
 | **CDNClient** | ValvePython class that wraps SteamClient to add manifest and chunk downloading. |

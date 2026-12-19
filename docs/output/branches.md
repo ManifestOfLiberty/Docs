@@ -4,7 +4,7 @@ title: Branches & Beta Keys
 
 # Branches & Beta Keys
 
-Every app has a `branches` section in its depot info that lists all available release channels.
+Every app includes a `branches` section listing its release channels.
 
 ## Branch types
 

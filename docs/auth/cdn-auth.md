@@ -17,5 +17,5 @@ url   = f"{base_url}/depot/{depot_id}/manifest/{manifest_gid}/5/{mrc}{token}"
 :::
 
 ::: tip Not always needed
-Free-to-play depots and some CDN server types do not require this token at all. Building the full URL anyway is fine for debugging purposes.
+Free-to-play depots and some CDN server types do not require this token. Appending it unconditionally is still safe when building URLs.
 :::

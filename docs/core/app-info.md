@@ -39,7 +39,7 @@ product_info = {
 ```
 
 ::: warning Protected apps
-Some apps lock their product info. Anonymous login only works for free apps. Paid apps come back as an empty dict. When that happens you can fall back to the steamtools.games mirror.
+Some apps restrict product info. Anonymous sessions only get metadata for free apps; paid apps return an empty dict unless you supply an access token or fall back to the steamtools.games mirror.
 :::
 
 ## Fallback: steamtools.games

@@ -2,22 +2,22 @@ import { defineConfig } from 'vitepress'
 
 export default defineConfig({
   title: 'Contract',
-  description: "Technical reference for Steam's SteamPipe CDN network, covering depots, manifests, depot keys, MRC mirrors, download pipelines, and Lua configs.",
+  description: 'Reference for SteamPipe depots, manifests, depot keys, MRC mirrors, and Lua configs.',
   lang: 'en-US',
-  base: '/Docs/',
+  base: '/',
   cleanUrls: true,
   appearance: 'force-dark',
   lastUpdated: true,
 
   head: [
-    ['link', { rel: 'icon', href: '/Docs/assets/images/logo.png' }],
+    ['link', { rel: 'icon', href: '/assets/images/logo.png' }],
     ['link', { rel: 'preconnect', href: 'https://fonts.googleapis.com' }],
     ['link', { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' }],
     ['link', { href: 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap', rel: 'stylesheet' }],
-    ['meta', { name: 'theme-color', content: '#080809' }],
-    ['meta', { name: 'og:title', content: 'Contract Documentation' }],
-    ['meta', { name: 'og:description', content: 'Reference for SteamPipe depots, manifests, depot keys, request codes, and Lua config output.' }],
-    ['meta', { name: 'og:image', content: '/Docs/assets/images/logo.png' }],
+    ['meta', { name: 'theme-color', content: '#070709' }],
+    ['meta', { name: 'og:title', content: 'Contract Docs' }],
+    ['meta', { name: 'og:description', content: 'Reference for SteamPipe depots, manifests, depot keys, request codes, and Lua configs.' }],
+    ['meta', { name: 'og:image', content: '/assets/images/logo.png' }],
   ],
 
   themeConfig: {
@@ -98,7 +98,7 @@ export default defineConfig({
     ],
 
     footer: {
-      message: 'Technical reference provided for educational and research purposes only. Not affiliated with Valve Corporation.',
+      message: 'Not affiliated with Valve Corporation.',
       copyright: `© ${new Date().getFullYear()} Contract`,
     },
 
@@ -113,11 +113,11 @@ export default defineConfig({
 
     editLink: {
       pattern: 'https://github.com/ManifestOfLiberty/Docs/edit/main/docs/:path',
-      text: 'Edit this page on GitHub',
+      text: 'Edit on GitHub',
     },
 
     lastUpdated: {
-      text: 'Last Updated',
+      text: 'Updated',
     },
   },
 

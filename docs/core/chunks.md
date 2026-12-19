@@ -4,7 +4,7 @@ title: Chunks
 
 # Chunks
 
-Steam does not store files as files on its CDN. Every file gets split into **chunks** of up to 1 MB each. This is what you are actually downloading.
+Steam stores files as **chunks** of up to 1 MB each, not as whole files.
 
 ## What Valve does when building a depot
 
