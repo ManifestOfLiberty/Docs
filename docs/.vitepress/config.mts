@@ -99,7 +99,6 @@ export default defineConfig({
 
     footer: {
       message: 'Not affiliated with Valve Corporation.',
-      copyright: `© ${new Date().getFullYear()} Contract`,
     },
 
     docFooter: {
