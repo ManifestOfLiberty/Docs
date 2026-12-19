@@ -5,6 +5,10 @@ description: Technical reference for OpenSteamTool, an open-source SteamTools al
 
 # OpenSteamTool
 
+::: info Contract migrated to Signature
+Current builds of **Contract** use **Signature** (`Signature.dll`, `dwmapi.dll`, `xinput1_4.dll`, and `signature.toml`) instead of OpenSteamTool. Legacy `opensteamtool.toml` files are automatically migrated to `signature.toml` on install. This page stays as a technical reference for upstream OpenSteamTool and its compatible Lua config format.
+:::
+
 [OpenSteamTool](https://github.com/OpenSteam001/OpenSteamTool) is an open-source DLL proxy and hooking toolkit for Steam. It handles unowned game and DLC unlocks, manifest version pinning, DRM ticket injection, achievement syncing, and live Lua script hot-reloading.
 
 ## How it works
@@ -18,7 +22,7 @@ At launch, OpenSteamTool hashes `steamclient64.dll` and `steamui.dll` on disk an
 - Watches `<Steam>/config/lua` and reloads `.lua` scripts automatically without restarting Steam
 - Registers unowned base AppIDs, DLCs, and depot AES keys via Lua
 - Pins depot GIDs with `setManifestid()` to lock versions against updates
-- Resolves MRCs upstream through `opensteamtool` (`https://manifest.opensteamtool.com/{gid}`), `wudrm`, or `steamrun`
+- Resolves MRCs upstream through `opensteamtool`, `wudrm`, or `steamrun` (see [MRC Mirror Services](/auth/mrc-mirrors) for current availability)
 - Forges SteamStub tickets from Steam's local `ConfigStore` and writes Denuvo `AppTicket`/`ETicket` entries to the registry
 - Unlocks Family Sharing titles registered via `addappid` for participating accounts running OpenSteamTool
 - Syncs stats and achievements using custom SteamIDs or `https://stats.opensteamtool.com/{appid}`

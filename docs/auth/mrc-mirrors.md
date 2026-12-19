@@ -1,31 +1,33 @@
 ---
 title: MRC Mirror Services
-description: Known public Manifest Request Code mirror services and a multi-mirror fetcher.
+description: Live status of public Manifest Request Code mirrors and a multi-mirror Python fetcher.
 ---
 
 # MRC Mirror Services
 
-Community databases cache donated Manifest Request Codes by `manifest_gid`. Trying mirrors in sequence lets you pick the first one that responds.
+Public mirrors cache donated **Manifest Request Codes** (MRCs) keyed by `manifest_gid`. Calling them in order lets you fall back automatically if one is offline or rate-limited.
 
-## Known mirrors
+## Mirror status
 
-| Service | URL pattern |
-|---------|-------------|
-| opensteamtool.com | `https://manifest.opensteamtool.com/{manifest_gid}` |
-| gmrc.wudrm.com | `http://gmrc.wudrm.com/manifest/{manifest_gid}` |
-| steamapi.993499094.xyz | `https://steamapi.993499094.xyz/manifest/{manifest_gid}` |
-| steam.run | `https://manifest.steam.run/api/manifest/{manifest_gid}` |
+Checked **Dec 19, 2026** against a known public manifest GID:
 
-::: warning Note on steam.run
-`steam.run` is currently down and stays in the fallback list in case it comes back online.
+| Service | URL pattern | Status |
+|---------|-------------|--------|
+| `gmrc.wudrm.com` | `http://gmrc.wudrm.com/manifest/{manifest_gid}` | Working (`200`, returns numeric MRC) |
+| `manifest.opensteamtool.com` | `https://manifest.opensteamtool.com/{manifest_gid}` | Returning `403 Forbidden` |
+| `manifest.steam.run` | `https://manifest.steam.run/api/manifest/{manifest_gid}` | Returning `500 Internal Server Error` |
+| `steamapi.993499094.xyz` | `https://steamapi.993499094.xyz/manifest/{manifest_gid}` | DNS not resolving |
+
+::: warning Mirrors go up and down
+Public MRC mirrors change availability often. Keep `gmrc.wudrm.com` first and treat the rest as optional fallbacks (or point at your own resolver).
 :::
 
 ## Response format
 
-Active mirrors return the Manifest Request Code directly as a plain uint64 integer string in the HTTP body:
+A working mirror returns the MRC as plain digits in the response body (no JSON wrapper):
 
-```
-16706270354871428084
+```text
+1056199142969055606
 ```
 
 ## Multi-mirror fetcher
@@ -34,24 +36,22 @@ Active mirrors return the Manifest Request Code directly as a plain uint64 integ
 import requests
 
 MIRRORS = [
-    "https://manifest.opensteamtool.com/{gid}",
     "http://gmrc.wudrm.com/manifest/{gid}",
-    "https://steamapi.993499094.xyz/manifest/{gid}",
+    "https://manifest.opensteamtool.com/{gid}",
     "https://manifest.steam.run/api/manifest/{gid}",
+    "https://steamapi.993499094.xyz/manifest/{gid}",
 ]
 
 def fetch_mrc(manifest_gid: int) -> int | None:
-    """Return the Manifest Request Code, or None if all mirrors fail."""
+    """Return the first valid MRC as an int, or None if every mirror fails."""
+    headers = {"User-Agent": "Mozilla/5.0"}
     for url_tpl in MIRRORS:
-        url = url_tpl.format(gid=manifest_gid)
         try:
-            r = requests.get(url, timeout=5, headers={"User-Agent": "Mozilla/5.0"})
-            if r.status_code == 200:
-                text = r.text.strip()
-                if text.isdigit():
-                    return int(text)
-        except Exception:
-            pass
-
+            r = requests.get(url_tpl.format(gid=manifest_gid), timeout=5, headers=headers)
+            text = r.text.strip()
+            if r.status_code == 200 and text.isdigit():
+                return int(text)
+        except requests.RequestException:
+            continue
     return None
 ```

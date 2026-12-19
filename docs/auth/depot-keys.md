@@ -5,12 +5,12 @@ description: AES-256 keys that decrypt chunks and manifest filenames, where they
 
 # Depot Keys
 
-Every depot uses a permanent **32-byte AES key**. Unlike manifest GIDs and MRCs, a depot key does not rotate between updates.
+Every depot has a permanent **32-byte AES key** (64 hex characters). Unlike manifest GIDs and MRCs, depot keys never change when a game updates.
 
-## What the key decrypts
+## What the key unlocks
 
-- **File chunks**: AES-CBC before storage on the CDN
-- **Manifest filenames**: AES-ECB when `filenames_encrypted` is true
+- **File chunks**: encrypted with AES-CBC on Steam's CDN
+- **Manifest filenames**: encrypted with AES-ECB when `filenames_encrypted` is true
 
 ## Reading keys with an owned account
 

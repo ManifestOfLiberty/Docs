@@ -4,7 +4,7 @@ title: Lua Config File
 
 # Lua Config File
 
-Third-party Steam injectors (Goldberg, CreamAPI, SmokeAPI) read `{app_id}.lua` to grant ownership entries, register depot decryption keys, and override which manifest versions Steam reads from disk.
+Steam injectors (**Signature**, Goldberg, CreamAPI, SmokeAPI) read `{app_id}.lua` to grant ownership entries, register depot decryption keys, and pin which manifest versions Steam loads from disk.
 
 ## Example output
 

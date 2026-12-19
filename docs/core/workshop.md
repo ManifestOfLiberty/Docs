@@ -63,7 +63,7 @@ Most games reuse the parent AppID as `workshop_depot_id` (such as `4000` for Gar
 
 ## Adding to .lua configs
 
-Steam injectors (OpenSteamTool, SteamTools, SmokeAPI) read `.lua` files to fake ownership and register depot keys:
+Steam injectors (Signature, OpenSteamTool, SteamTools, SmokeAPI) read `.lua` files to register ownership and depot keys:
 
 1. Call `addappid(AppID)` to register base game ownership so Steam accepts workshop subscriptions.
 2. Call `addappid(workshop_depot_id, 0, "32_byte_aes_key")` so Steam can decrypt mod chunks without hitting `CONTENT ENCRYPTED`.
